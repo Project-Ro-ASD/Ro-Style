@@ -4,10 +4,10 @@
   "projects": {
     "breeze": {
       "url": "https://invent.kde.org/plasma/breeze.git",
-      "tarball": "https://download.kde.org/stable/plasma/6.8.3/breeze-6.8.3.tar.xz",
-      "base_tag": "v6.8.3",
+      "tarball": "https://download.kde.org/stable/plasma/6.8.4/breeze-6.8.4.tar.xz",
+      "base_tag": "v6.8.4",
       "purpose": "Breeze Qt widget style (kstyle): menu, tooltip and frame drawing",
-      "tarball_sha256": "1d47a61f9f397f212d7a23d7ed7a7289b026757a050610304bb945dc067937e2"
+      "tarball_sha256": "ebda867fc134719273291839ae05ea1e678989b5c822d724549d59612be907c5"
     }
   }
 }
