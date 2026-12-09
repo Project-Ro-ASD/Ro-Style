@@ -1,0 +1,53 @@
+diff --git a/kstyle/breezetoolsareamanager.cpp b/kstyle/breezetoolsareamanager.cpp
+index 0e598a4..fcfd587 100644
+--- a/kstyle/breezetoolsareamanager.cpp
++++ b/kstyle/breezetoolsareamanager.cpp
+@@ -173,8 +173,10 @@ void ToolsAreaManager::tryUnregisterToolBar(QPointer<const QMainWindow> window,
+ void ToolsAreaManager::configUpdated()
+ {
+ #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
++    bool hasColorSchemePath = false;
+     if (qApp->property(colorProperty).isValid()) {
+         const auto colorSchemePath = qApp->property(colorProperty).toString();
++        hasColorSchemePath = !colorSchemePath.isEmpty();
+ #ifdef Q_OS_WIN
+         // If no color scheme is set and high-contrast is active then use the system colors
+         if (colorSchemePath.isEmpty() && isHighContrastModeActive()) {
+@@ -197,15 +199,25 @@ void ToolsAreaManager::configUpdated()
+             loadSchemeConfig(QString{});
+         }
+     }
+-#endif
++
++    _palette = qApp->palette();
++    if (hasColorSchemePath || (_config && KColorScheme::isColorSetSupported(_config, KColorScheme::Header))) {
++        auto active = KColorScheme(QPalette::Active, KColorScheme::Header, _config);
++        auto inactive = KColorScheme(QPalette::Inactive, KColorScheme::Header, _config);
++        auto disabled = KColorScheme(QPalette::Disabled, KColorScheme::Header, _config);
++
++        _palette.setBrush(QPalette::Active, QPalette::Window, active.background());
++        _palette.setBrush(QPalette::Active, QPalette::WindowText, active.foreground());
++        _palette.setBrush(QPalette::Disabled, QPalette::Window, disabled.background());
++        _palette.setBrush(QPalette::Disabled, QPalette::WindowText, disabled.foreground());
++        _palette.setBrush(QPalette::Inactive, QPalette::Window, inactive.background());
++        _palette.setBrush(QPalette::Inactive, QPalette::WindowText, inactive.foreground());
++    }
++#else
+     auto active = KColorScheme(QPalette::Active, KColorScheme::Header, _config);
+     auto inactive = KColorScheme(QPalette::Inactive, KColorScheme::Header, _config);
+     auto disabled = KColorScheme(QPalette::Disabled, KColorScheme::Header, _config);
+ 
+-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+-    _palette = qApp->palette();
+-#else
+     _palette = KColorScheme::createApplicationPalette(_config);
+-#endif
+ 
+     _palette.setBrush(QPalette::Active, QPalette::Window, active.background());
+@@ -214,5 +226,6 @@ void ToolsAreaManager::configUpdated()
+     _palette.setBrush(QPalette::Disabled, QPalette::WindowText, disabled.foreground());
+     _palette.setBrush(QPalette::Inactive, QPalette::Window, inactive.background());
+     _palette.setBrush(QPalette::Inactive, QPalette::WindowText, inactive.foreground());
++#endif
+ 
+     for (const WindowToolBars &windowToolBars : _windows) {
