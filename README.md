@@ -27,6 +27,9 @@ Depo Breeze kaynağını içermez; yalnızca Ro yamalarını tutar, paket derlen
 | `0011-breeze-ro-flat-group-box` | Grup kutusu çerçevesiz, kalın başlığı solda |
 | `0012-breeze-ro-plain-header` | Tablo başlığı liste zemininde, dikey ayraçsız |
 | `0013-breeze-preserve-portal-header-palette` | Portal paletiyle çalışan koyu Qt6 menü başlığında Header fallback ezmesini önler |
+| `0014-breeze-ro-roomy-controls` | Ferah düğme, giriş ve açılır kutu (düğme iç boşluğu 12, en az 96 px) |
+| `0015-breeze-ro-accent-default-button` | Varsayılan düğme Ro vurgu rengiyle dolu |
+| `0016-breeze-ro-no-title-separator` | Başlık çubuğunun altındaki ayırıcı çizgi yok (araç çubuğu çizgisi kalır) |
 
 Ayarlar Breeze ile aynı `breezerc`'den okunur: `MenuOpacity` (menü saydamlığı), gölge ve animasyon anahtarları Ro-Theme'in `/etc/xdg/breezerc`
 varsayılanlarından gelir; Sistem Ayarları'ndaki Breeze "Yapılandır" sayfası Ro stilinde de açılır.

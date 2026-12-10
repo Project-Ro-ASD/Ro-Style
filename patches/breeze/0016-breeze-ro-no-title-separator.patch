@@ -1,0 +1,28 @@
+diff --git a/kstyle/breezestyle.cpp b/kstyle/breezestyle.cpp
+index 9983669..28e9cae 100644
+--- a/kstyle/breezestyle.cpp
++++ b/kstyle/breezestyle.cpp
+@@ -1328,12 +1328,7 @@ bool Style::drawWidgetPrimitive(const QStyleOption *option, QPainter *painter, c
+         auto rect = _toolsAreaManager->toolsAreaRect(*mw);
+ 
+         if (rect.height() == 0) {
+-            if (mw->property(PropertyNames::noSeparator).toBool() || mw->isFullScreen()) {
+-                painter->restore();
+-                return true;
+-            }
+-            painter->setPen(QPen(_helper->separatorColor(_toolsAreaManager->palette()), PenWidth::Frame * widget->devicePixelRatio()));
+-            painter->drawLine(widget->rect().topLeft(), widget->rect().topRight());
++            // Ro-ASD: no line under the title bar, title and content are one surface (WD-09, APP-20h)
+             painter->restore();
+             return true;
+         }
+@@ -1390,8 +1385,7 @@ bool Style::drawWidgetPrimitive(const QStyleOption *option, QPainter *painter, c
+             }
+         }
+ 
+-        painter->setPen(QPen(_helper->separatorColor(_toolsAreaManager->palette()), PenWidth::Frame * widget->devicePixelRatio()));
+-        painter->drawLine(widget->rect().topLeft(), widget->rect().topRight());
++        // Ro-ASD: no line under the title bar of a dialog without a menu or tool bar (WD-09, APP-20h)
+     } else if (widget && widget->inherits("KMultiTabBar")) {
+         enum class Position {
+             Left,
