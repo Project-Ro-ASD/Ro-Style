@@ -1,0 +1,38 @@
+diff --git a/kstyle/breezemetrics.h b/kstyle/breezemetrics.h
+index 75ebcb5..212f884 100644
+--- a/kstyle/breezemetrics.h
++++ b/kstyle/breezemetrics.h
+@@ -52,7 +52,8 @@ struct Metrics {
+     static constexpr int Layout_DefaultSpacing = 6;
+ 
+     // line editors
+-    static constexpr int LineEdit_FrameWidth = 6;
++    // Ro-ASD: 9, as tall as a push button (APP-19); upstream 6
++    static constexpr int LineEdit_FrameWidth = 9;
+ 
+     // menu items
+     static constexpr int Menu_FrameWidth = 0;
+@@ -65,7 +66,8 @@ struct Metrics {
+     static constexpr int MenuItem_TextLeftMargin = 8;
+ 
+     // combobox
+-    static constexpr int ComboBox_FrameWidth = 6;
++    // Ro-ASD: 9, as tall as a push button (APP-19); upstream 6
++    static constexpr int ComboBox_FrameWidth = 9;
+     static constexpr int ComboBox_ItemMarginWidth = 3;
+ 
+     // spinbox
+@@ -76,9 +78,10 @@ struct Metrics {
+     static constexpr int GroupBox_TitleMarginWidth = 4;
+ 
+     // buttons
+-    static constexpr int Button_MinWidth = 80;
+-    // Ro-ASD: 8 (token sm), a little more room inside buttons; upstream 6
+-    static constexpr int Button_MarginWidth = 8;
++    // Ro-ASD: 96, roomier dialog buttons (APP-19); upstream 80
++    static constexpr int Button_MinWidth = 96;
++    // Ro-ASD: 12 (token md), roomy buttons (APP-19); upstream 6
++    static constexpr int Button_MarginWidth = 12;
+     static constexpr int Button_ItemSpacing = 4;
+ 
+     // tool buttons

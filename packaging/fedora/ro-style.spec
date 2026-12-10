@@ -24,6 +24,9 @@ Patch9:         0010-breeze-ro-borderless-line-edit.patch
 Patch10:        0011-breeze-ro-flat-group-box.patch
 Patch11:        0012-breeze-ro-plain-header.patch
 Patch12:        0013-breeze-preserve-portal-header-palette.patch
+Patch13:        0014-breeze-ro-roomy-controls.patch
+Patch14:        0015-breeze-ro-accent-default-button.patch
+Patch15:        0016-breeze-ro-no-title-separator.patch
 
 BuildRequires:  cmake
 BuildRequires:  extra-cmake-modules
@@ -83,6 +86,8 @@ install -Dm0644 kstyle/ro.themerc %{buildroot}%{_datadir}/kstyle/themes/ro.theme
 %changelog
 * Wed Dec 09 2026 Project Ro-ASD <contact@roasd.org> - 0.1.5-1
 - Preserve the portal-provided dark Qt6 palette for menu headers when no explicit Header color group is configured (patch 0013).
+- Roomier push buttons, line edits and combo boxes (patch 0014), accent-filled default button (patch 0015)
+  and no line under the title bar of dialogs and tool-bar-less windows (patch 0016).
 
 * Tue Dec 08 2026 Project Ro-ASD <contact@roasd.org> - 0.1.4-1
 - Rebased onto Breeze 6.8.4 (Fedora 44 plasma-breeze 6.8.4-1). The kstyle sources are identical to 6.8.2
