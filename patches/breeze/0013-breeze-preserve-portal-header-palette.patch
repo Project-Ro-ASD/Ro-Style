@@ -13,7 +13,7 @@ index 0e598a4..fcfd587 100644
  #ifdef Q_OS_WIN
          // If no color scheme is set and high-contrast is active then use the system colors
          if (colorSchemePath.isEmpty() && isHighContrastModeActive()) {
-@@ -197,15 +199,25 @@ void ToolsAreaManager::configUpdated()
+@@ -197,16 +199,26 @@ void ToolsAreaManager::configUpdated()
              loadSchemeConfig(QString{});
          }
      }
@@ -44,10 +44,12 @@ index 0e598a4..fcfd587 100644
 -#endif
  
      _palette.setBrush(QPalette::Active, QPalette::Window, active.background());
-@@ -214,5 +226,6 @@ void ToolsAreaManager::configUpdated()
+     _palette.setBrush(QPalette::Active, QPalette::WindowText, active.foreground());
+@@ -214,6 +226,7 @@ void ToolsAreaManager::configUpdated()
      _palette.setBrush(QPalette::Disabled, QPalette::WindowText, disabled.foreground());
      _palette.setBrush(QPalette::Inactive, QPalette::Window, inactive.background());
      _palette.setBrush(QPalette::Inactive, QPalette::WindowText, inactive.foreground());
 +#endif
  
      for (const WindowToolBars &windowToolBars : _windows) {
+         for (const auto &toolbar : windowToolBars.toolBars) {
