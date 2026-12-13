@@ -16,7 +16,7 @@ Ro-Style keeps the few Ro-ASD differences that the Breeze Qt style cannot expres
 | Accent slider handle, borderless idle line edit, frameless group box, plain table header | **this repository** | patches 0009-0012 |
 | Portal-provided Qt6 palette preservation when no Header color group is configured | **this repository** | patch 0013 |
 | Roomy controls, accent default button, no title separator | **this repository** | patches 0014-0016 |
-| Slate (arduvaz) buttons tinted from the accent | **this repository** | patch 0017 |
+| Slate (arduvaz) buttons tinted from the accent, second colour setting | **this repository** | patches 0017-0018 |
 | Menu structure, quick button row | Ro-KDE-Dolphin | Dolphin patch 0012 |
 | Menu icons | Ro-Theme | `ro-icons` |
 

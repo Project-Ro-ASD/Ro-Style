@@ -3,7 +3,7 @@
 %global breeze_version 6.8.4
 
 Name:           ro-style
-Version:        0.1.6
+Version:        0.1.7
 Release:        1%{?dist}
 Summary:        Ro-ASD Qt widget style, derived from KDE Breeze
 # kstyle and libbreezecommon: GPL-2.0-or-later (some files MIT or GPL-2.0-or-later OR MIT; generated Qt files)
@@ -28,6 +28,7 @@ Patch13:        0014-breeze-ro-roomy-controls.patch
 Patch14:        0015-breeze-ro-accent-default-button.patch
 Patch15:        0016-breeze-ro-no-title-separator.patch
 Patch16:        0017-breeze-ro-slate-buttons.patch
+Patch17:        0018-breeze-ro-secondary-colour-setting.patch
 
 BuildRequires:  cmake
 BuildRequires:  extra-cmake-modules
@@ -85,6 +86,10 @@ install -Dm0644 kstyle/ro.themerc %{buildroot}%{_datadir}/kstyle/themes/ro.theme
 %{_datadir}/kstyle/themes/ro.themerc
 
 %changelog
+* Mon Dec 14 2026 Project Ro-ASD <contact@roasd.org> - 0.1.7-1
+- Second colour setting (kdeglobals [Ro] SecondaryColor: accent, off or a fixed colour) for the slate buttons;
+  open windows repaint when it changes (patch 0018).
+
 * Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 0.1.6-1
 - Slate (arduvaz) buttons: the button colour is tinted 22 % toward the accent in OKLab, lightness unchanged,
   so buttons follow any accent; the default button and flat buttons are unchanged (patch 0017).

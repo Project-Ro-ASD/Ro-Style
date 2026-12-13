@@ -1,0 +1,91 @@
+diff --git a/kstyle/breezehelper.cpp b/kstyle/breezehelper.cpp
+index dad4313..5e93d9b 100644
+--- a/kstyle/breezehelper.cpp
++++ b/kstyle/breezehelper.cpp
+@@ -132,6 +132,19 @@ void Helper::loadConfig()
+     _kwinConfig->reparseConfiguration();
+     _cachedAutoValid = false;
+ 
++    // Ro-ASD: second colour setting, written by Ro-Plasma-Setup and System Settings
++    const KConfigGroup roGroup(_config->group(QStringLiteral("Ro")));
++    const QString roSecondary = roGroup.readEntry("SecondaryColor", QStringLiteral("accent"));
++    _roSecondaryValue = roSecondary;
++    _roSecondaryColor = QColor();
++    if (roSecondary == QLatin1String("off")) {
++        _roSecondary = RoSecondary::Off;
++    } else if (roSecondary != QLatin1String("accent") && (_roSecondaryColor = roGroup.readEntry("SecondaryColor", QColor())).isValid()) {
++        _roSecondary = RoSecondary::Fixed;
++    } else {
++        _roSecondary = RoSecondary::Accent;
++    }
++
+     KConfigGroup globalGroup(_config->group(QStringLiteral("WM")));
+     _activeTitleBarColor = globalGroup.readEntry("activeBackground", palette.color(QPalette::Active, QPalette::Highlight));
+     _activeTitleBarTextColor = globalGroup.readEntry("activeForeground", palette.color(QPalette::Active, QPalette::HighlightedText));
+@@ -710,7 +723,9 @@ void Helper::renderButtonFrame(QPainter *painter,
+     // setting color group to work around KColorScheme feature
+     const QColor &highlightColor = palette.color(!enabled ? QPalette::Disabled : QPalette::Active, QPalette::Highlight);
+     // Ro-ASD: slate button colour (see roTinted); the flat and accent states are unchanged
+-    const QColor buttonColor = roTinted(palette.button().color(), highlightColor, roButtonTint);
++    // follows the second colour setting: toward the accent (default), toward a fixed colour, or plain when off
++    const QColor buttonColor = _roSecondary == RoSecondary::Off ? palette.button().color()
++        : roTinted(palette.button().color(), _roSecondary == RoSecondary::Fixed ? _roSecondaryColor : highlightColor, roButtonTint);
+     QBrush bgBrush;
+     QBrush penBrush;
+ 
+diff --git a/kstyle/breezehelper.h b/kstyle/breezehelper.h
+index 6c4a480..cd832aa 100644
+--- a/kstyle/breezehelper.h
++++ b/kstyle/breezehelper.h
+@@ -45,6 +45,12 @@ public:
+     //* load configuration
+     virtual void loadConfig();
+ 
++    //* Ro-ASD: raw second colour setting, to repaint when only it changed (the palette stays the same)
++    QString roSecondaryValue() const
++    {
++        return _roSecondaryValue;
++    }
++
+     //* pointer to shared config
+     KSharedConfig::Ptr config() const;
+ 
+@@ -384,6 +390,12 @@ private:
+     //* KWin configuration
+     KSharedConfig::Ptr _kwinConfig;
+ 
++    //* Ro-ASD second colour setting (kdeglobals [Ro] SecondaryColor): follow the accent, off, or a fixed colour
++    enum class RoSecondary { Accent, Off, Fixed };
++    RoSecondary _roSecondary = RoSecondary::Accent;
++    QColor _roSecondaryColor;
++    QString _roSecondaryValue;
++
+     //* event filter
+     PaletteChangedEventFilter *_eventFilter;
+ 
+diff --git a/kstyle/breezestyle.cpp b/kstyle/breezestyle.cpp
+index 28e9cae..ae71911 100644
+--- a/kstyle/breezestyle.cpp
++++ b/kstyle/breezestyle.cpp
+@@ -2053,11 +2053,21 @@ bool Style::eventFilterCommandLinkButton(QCommandLinkButton *button, QEvent *eve
+ //_____________________________________________________________________
+ void Style::configurationChanged()
+ {
++    // Ro-ASD: the second colour setting changes button colours without a palette change, so nothing repaints by itself
++    const QString roSecondaryBefore = _helper->roSecondaryValue();
++
+     // reload
+     StyleConfigData::self()->load();
+ 
+     // reload configuration
+     loadConfiguration();
++
++    if (_helper->roSecondaryValue() != roSecondaryBefore) {
++        const auto widgets = QApplication::allWidgets();
++        for (QWidget *widget : widgets) {
++            widget->update();
++        }
++    }
+ }
+ 
+ //_____________________________________________________________________
