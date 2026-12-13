@@ -1,0 +1,100 @@
+diff --git a/kstyle/breezehelper.cpp b/kstyle/breezehelper.cpp
+index 5f6cacc..dad4313 100644
+--- a/kstyle/breezehelper.cpp
++++ b/kstyle/breezehelper.cpp
+@@ -31,6 +31,7 @@
+ 
+ #include <QDialog>
+ #include <algorithm>
++#include <cmath>
+ 
+ namespace Breeze
+ {
+@@ -41,6 +42,41 @@ static const qreal highlightBackgroundAlpha = Metrics::Blend_Value;
+ 
+ static const auto radioCheckSunkenDarkeningFactor = 110;
+ 
++// Ro-ASD: idle push buttons are "slate" (arduvaz): the button colour tinted toward the accent in OKLab, a and b only,
++// so lightness and contrast stay; same formula and amount as RoTokens.secondary in the Ro widgets
++static const qreal roButtonTint = 0.22;
++
++static QColor roTinted(const QColor &base, const QColor &accent, qreal amount)
++{
++    const auto lin = [](qreal c) {
++        return c <= 0.04045 ? c / 12.92 : std::pow((c + 0.055) / 1.055, 2.4);
++    };
++    const auto gam = [](qreal c) {
++        c = std::clamp(c, 0.0, 1.0);
++        return c <= 0.0031308 ? 12.92 * c : 1.055 * std::pow(c, 1 / 2.4) - 0.055;
++    };
++    const auto lab = [&](const QColor &c, qreal out[3]) {
++        const qreal r = lin(c.redF()), g = lin(c.greenF()), b = lin(c.blueF());
++        const qreal l = std::cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
++        const qreal m = std::cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
++        const qreal s = std::cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
++        out[0] = 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s;
++        out[1] = 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s;
++        out[2] = 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s;
++    };
++    qreal b[3], a[3];
++    lab(base, b);
++    lab(accent, a);
++    const qreal A = b[1] + (a[1] - b[1]) * amount, B = b[2] + (a[2] - b[2]) * amount;
++    const qreal l = std::pow(b[0] + 0.3963377774 * A + 0.2158037573 * B, 3);
++    const qreal m = std::pow(b[0] - 0.1055613458 * A - 0.0638541728 * B, 3);
++    const qreal s = std::pow(b[0] - 0.0894841775 * A - 1.2914855480 * B, 3);
++    return QColor::fromRgbF(gam(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
++                            gam(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
++                            gam(-0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s),
++                            base.alphaF());
++}
++
+ PaletteChangedEventFilter::PaletteChangedEventFilter(Helper *helper)
+     : QObject(helper)
+     , _helper(helper)
+@@ -673,6 +709,8 @@ void Helper::renderButtonFrame(QPainter *painter,
+     QRectF frameRect = strokedRect(shadowedRect);
+     // setting color group to work around KColorScheme feature
+     const QColor &highlightColor = palette.color(!enabled ? QPalette::Disabled : QPalette::Active, QPalette::Highlight);
++    // Ro-ASD: slate button colour (see roTinted); the flat and accent states are unchanged
++    const QColor buttonColor = roTinted(palette.button().color(), highlightColor, roButtonTint);
+     QBrush bgBrush;
+     QBrush penBrush;
+ 
+@@ -693,20 +731,20 @@ void Helper::renderButtonFrame(QPainter *painter,
+         }
+     } else {
+         if (down && enabled) {
+-            bgBrush = KColorUtils::mix(palette.button().color(), highlightColor, Metrics::Blend_Value);
++            bgBrush = KColorUtils::mix(buttonColor, highlightColor, Metrics::Blend_Value);
+         } else if (checked) {
+-            bgBrush = hasNeutralHighlight ? KColorUtils::mix(palette.button().color(), neutralText(palette), Metrics::Blend_Value)
+-                                          : KColorUtils::mix(palette.button().color(), palette.buttonText().color(), 0.125);
++            bgBrush = hasNeutralHighlight ? KColorUtils::mix(buttonColor, neutralText(palette), Metrics::Blend_Value)
++                                          : KColorUtils::mix(buttonColor, palette.buttonText().color(), 0.125);
+             penBrush =
+-                hasNeutralHighlight ? neutralText(palette) : KColorUtils::mix(palette.button().color(), palette.buttonText().color(), frameIntensityBias());
++                hasNeutralHighlight ? neutralText(palette) : KColorUtils::mix(buttonColor, palette.buttonText().color(), frameIntensityBias());
+         } else if (isActiveWindow && defaultButton) {
+             // Ro-ASD: the default button is filled with the accent (APP-20g); upstream tints the button colour 20 %
+             bgBrush = highlightColor;
+-            penBrush = KColorUtils::mix(highlightColor, KColorUtils::mix(palette.button().color(), palette.buttonText().color(), frameIntensityBias()), 0.5);
++            penBrush = KColorUtils::mix(highlightColor, KColorUtils::mix(buttonColor, palette.buttonText().color(), frameIntensityBias()), 0.5);
+         } else {
+-            bgBrush = palette.button().color();
++            bgBrush = buttonColor;
+             // Ro-ASD: no outline on an idle button (Plasma style PST-23, filled); hover and focus still draw the accent outline
+-            penBrush = hasNeutralHighlight ? neutralText(palette) : palette.button().color();
++            penBrush = hasNeutralHighlight ? neutralText(palette) : buttonColor;
+         }
+     }
+ 
+@@ -718,7 +756,7 @@ void Helper::renderButtonFrame(QPainter *painter,
+     if (bgAnimation != AnimationData::OpacityInvalid && enabled) {
+         QColor color1 = bgBrush.color();
+         QColor color2 =
+-            flat ? alphaColor(highlightColor, highlightBackgroundAlpha) : KColorUtils::mix(palette.button().color(), highlightColor, Metrics::Blend_Value);
++            flat ? alphaColor(highlightColor, highlightBackgroundAlpha) : KColorUtils::mix(buttonColor, highlightColor, Metrics::Blend_Value);
+         bgBrush = KColorUtils::mix(color1, color2, bgAnimation);
+     }
+     if (penAnimation != AnimationData::OpacityInvalid && enabled) {
