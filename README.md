@@ -32,6 +32,7 @@ Depo Breeze kaynağını içermez; yalnızca Ro yamalarını tutar, paket derlen
 | `0016-breeze-ro-no-title-separator` | Başlık çubuğunun altındaki ayırıcı çizgi yok (araç çubuğu çizgisi kalır) |
 | `0017-breeze-ro-slate-buttons` | Düğmeler arduvaz: düğme rengi vurguya doğru %22 tonlanır (açıklık aynı); varsayılan ve düz düğme değişmez |
 | `0018-breeze-ro-secondary-colour-setting` | Ara renk ayarı (`[Ro] SecondaryColor`): vurguya uyar, kapalı ya da sabit renk; değişince açık pencereler yeniden çizilir |
+| `0019-breeze-ro-dolphin-selection` | Dolphin seçimi yarı saydam (%22 vurgu + vurgu çizgisi): vurgu renkli klasör seçilince kaybolmaz |
 
 Ayarlar Breeze ile aynı `breezerc`'den okunur: `MenuOpacity` (menü saydamlığı), gölge ve animasyon anahtarları Ro-Theme'in `/etc/xdg/breezerc`
 varsayılanlarından gelir; Sistem Ayarları'ndaki Breeze "Yapılandır" sayfası Ro stilinde de açılır.
