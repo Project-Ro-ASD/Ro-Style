@@ -3,7 +3,7 @@
 %global breeze_version 6.8.4
 
 Name:           ro-style
-Version:        0.1.8
+Version:        0.1.9
 Release:        1%{?dist}
 Summary:        Ro-ASD Qt widget style, derived from KDE Breeze
 # kstyle and libbreezecommon: GPL-2.0-or-later (some files MIT or GPL-2.0-or-later OR MIT; generated Qt files)
@@ -30,6 +30,7 @@ Patch15:        0016-breeze-ro-no-title-separator.patch
 Patch16:        0017-breeze-ro-slate-buttons.patch
 Patch17:        0018-breeze-ro-secondary-colour-setting.patch
 Patch18:        0019-breeze-ro-dolphin-selection.patch
+Patch19:        0020-breeze-ro-shrunken-line-edit.patch
 
 BuildRequires:  cmake
 BuildRequires:  extra-cmake-modules
@@ -87,6 +88,9 @@ install -Dm0644 kstyle/ro.themerc %{buildroot}%{_datadir}/kstyle/themes/ro.theme
 %{_datadir}/kstyle/themes/ro.themerc
 
 %changelog
+* Tue Dec 22 2026 Project Ro-ASD <contact@roasd.org> - 0.1.9-1
+- Text fields that a full page shrinks a little keep their round corners (patch 0020).
+
 * Mon Dec 21 2026 Project Ro-ASD <contact@roasd.org> - 0.1.8-1
 - Dolphin: the selection is translucent with an accent outline, so a selected folder no longer
   disappears in a fill of its own colour (patch 0019).
